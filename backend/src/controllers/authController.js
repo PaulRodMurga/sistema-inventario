@@ -151,9 +151,8 @@ const crearControladorAutenticacion = ({
             try {
                 await conexion.beginTransaction();
 
-                // Si es el primer ingreso, crea la cuenta con rol CONSULTA.
-                // En cuentas existentes solo sincroniza el nombre: nunca cambia
-                // el rol ni reactiva cuentas que un administrador deshabilitó.
+                // Toda cuenta autenticada correctamente mediante Active Directory
+                // recibe el rol ADMINISTRADOR. Las cuentas INACTIVAS no se reactivan.
                 await conexion.query(
                     `
                     INSERT INTO usuario (
@@ -166,9 +165,10 @@ const crearControladorAutenticacion = ({
                         bloqueado_hasta,
                         ultimo_acceso
                     )
-                    VALUES (?, ?, NULL, 'CONSULTA', 'ACTIVO', 0, NULL, CURRENT_TIMESTAMP)
+                    VALUES (?, ?, NULL, 'ADMINISTRADOR', 'ACTIVO', 0, NULL, CURRENT_TIMESTAMP)
                     ON DUPLICATE KEY UPDATE
-                        nombre = IF(estado = 'ACTIVO', VALUES(nombre), nombre)
+                        nombre = IF(estado = 'ACTIVO', VALUES(nombre), nombre),
+                        rol = IF(estado = 'ACTIVO', 'ADMINISTRADOR', rol)
                     `,
                     [nombreCompleto, usuarioIngresado]
                 );
