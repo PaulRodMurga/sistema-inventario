@@ -43,7 +43,7 @@ const validarCuentaDirectorioActivo = async (
     }
 
     let respuesta;
-    try {
+    //try {
         respuesta = await fetch(url, {
             method: 'POST',
             headers: {
@@ -58,11 +58,11 @@ const validarCuentaDirectorioActivo = async (
             }),
             signal: AbortSignal.timeout(timeoutMs)
         });
-    } catch {
-        throw new ErrorDirectorioActivo(
-            'No fue posible comunicarse con el servicio de Active Directory',
-            502
-        );
+    //} catch {
+    //    throw new ErrorDirectorioActivo(
+    //        'No fue posible comunicarse con el servicio de Active Directory',
+    //        502
+    //    );
     }
 
     if (!respuesta.ok) {
